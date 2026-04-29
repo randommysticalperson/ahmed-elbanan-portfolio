@@ -51,8 +51,8 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   /* Meridian custom tokens */
-  --font-display: 'Playfair Display', Georgia, serif;
-  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Playfair Display', 'Cairo', Georgia, serif;
+  --font-body: 'Cairo', 'DM Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Courier New', monospace;
 
   --color-teal: oklch(0.52 0.12 178);
