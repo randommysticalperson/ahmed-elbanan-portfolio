@@ -1,17 +1,23 @@
 /* ============================================================
-   HOME PAGE — أحمد البنان | محفظة الأعمال
-   تصميم ميريديان: حداثة متوسطية دافئة
-   الأقسام: التنقل، البطل، عني، المهارات، الخبرة، المشاريع، التواصل، التذييل
-   اللغة: العربية (RTL)
+   HOME PAGE — Ahmed Elbanan Portfolio
+   Meridian Design: Warm Mediterranean Modernism
+   Bilingual: English / Arabic (RTL/LTR toggle in Nav)
    ============================================================ */
 
 import { useState, useEffect, useRef } from "react";
-import { BarChart2, Code2, Database, Award, Linkedin, Mail, ChevronDown, Menu, X, ExternalLink } from "lucide-react";
+import {
+  BarChart2, Code2, Database, Award,
+  Linkedin, Mail, ChevronDown, Menu, X, ExternalLink, Globe
+} from "lucide-react";
+import { useLang } from "@/contexts/LanguageContext";
 
 // ─── Image URLs ────────────────────────────────────────────────────────────────
-const HERO_BG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663332318761/LxHhisc3Wh96rubx4VPvYn/hero-bg-ngkur7NeXL836ioptpY4V2.webp";
-const ABOUT_VISUAL = "https://d2xsxph8kpxj0f.cloudfront.net/310519663332318761/LxHhisc3Wh96rubx4VPvYn/about-visual-SSu9EU2CHJcsiujfognRHd.webp";
-const COMP_PROG_BG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663332318761/LxHhisc3Wh96rubx4VPvYn/competitive-prog-mfAnJaCnrRca9PacruqrCS.webp";
+const HERO_BG =
+  "https://d2xsxph8kpxj0f.cloudfront.net/310519663332318761/LxHhisc3Wh96rubx4VPvYn/hero-bg-ngkur7NeXL836ioptpY4V2.webp";
+const ABOUT_VISUAL =
+  "https://d2xsxph8kpxj0f.cloudfront.net/310519663332318761/LxHhisc3Wh96rubx4VPvYn/about-visual-SSu9EU2CHJcsiujfognRHd.webp";
+const COMP_PROG_BG =
+  "https://d2xsxph8kpxj0f.cloudfront.net/310519663332318761/LxHhisc3Wh96rubx4VPvYn/competitive-prog-mfAnJaCnrRca9PacruqrCS.webp";
 
 // ─── Intersection Observer Hook ───────────────────────────────────────────────
 function useInView(threshold = 0.15) {
@@ -21,7 +27,9 @@ function useInView(threshold = 0.15) {
     const el = ref.current;
     if (!el) return;
     const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setInView(true); obs.disconnect(); } },
+      ([entry]) => {
+        if (entry.isIntersecting) { setInView(true); obs.disconnect(); }
+      },
       { threshold }
     );
     obs.observe(el);
@@ -30,7 +38,7 @@ function useInView(threshold = 0.15) {
   return { ref, inView };
 }
 
-// ─── Skill Ring Component ─────────────────────────────────────────────────────
+// ─── Skill Ring ───────────────────────────────────────────────────────────────
 function SkillRing({ label, pct, color = "#0D9488" }: { label: string; pct: number; color?: string }) {
   const r = 36;
   const circ = 2 * Math.PI * r;
@@ -44,22 +52,57 @@ function SkillRing({ label, pct, color = "#0D9488" }: { label: string; pct: numb
           <circle cx="44" cy="44" r={r} fill="none" stroke="rgba(13,148,136,0.15)" strokeWidth="7" />
           <circle
             cx="44" cy="44" r={r} fill="none"
-            stroke={color}
-            strokeWidth="7"
-            strokeLinecap="round"
+            stroke={color} strokeWidth="7" strokeLinecap="round"
             strokeDasharray={circ}
             strokeDashoffset={inView ? offset : circ}
             style={{ transition: "stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1)" }}
           />
         </svg>
-        <span className="absolute inset-0 flex items-center justify-center font-mono text-xs font-semibold" style={{ color }}>
+        <span
+          className="absolute inset-0 flex items-center justify-center font-mono text-xs font-semibold"
+          style={{ color }}
+        >
           {pct}%
         </span>
       </div>
-      <span className="text-xs font-medium text-center leading-tight" style={{ fontFamily: "var(--font-body)", color: "inherit" }}>
+      <span
+        className="text-xs font-medium text-center leading-tight"
+        style={{ fontFamily: "var(--font-body)", color: "inherit" }}
+      >
         {label}
       </span>
     </div>
+  );
+}
+
+// ─── Language Toggle Button ───────────────────────────────────────────────────
+function LangToggle({ scrolled }: { scrolled: boolean }) {
+  const { lang, toggleLang } = useLang();
+  return (
+    <button
+      onClick={toggleLang}
+      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 border"
+      style={{
+        borderColor: scrolled ? "rgba(0,0,0,0.15)" : "rgba(28,25,23,0.2)",
+        color: scrolled ? "#44403c" : "#1C1917",
+        background: "transparent",
+        fontFamily: "var(--font-body)",
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.background = "var(--color-teal)";
+        e.currentTarget.style.color = "white";
+        e.currentTarget.style.borderColor = "var(--color-teal)";
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.background = "transparent";
+        e.currentTarget.style.color = scrolled ? "#44403c" : "#1C1917";
+        e.currentTarget.style.borderColor = scrolled ? "rgba(0,0,0,0.15)" : "rgba(28,25,23,0.2)";
+      }}
+      aria-label="Toggle language"
+    >
+      <Globe size={13} />
+      {lang === "ar" ? "EN" : "عربي"}
+    </button>
   );
 }
 
@@ -67,6 +110,7 @@ function SkillRing({ label, pct, color = "#0D9488" }: { label: string; pct: numb
 function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { t } = useLang();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -75,11 +119,11 @@ function Nav() {
   }, []);
 
   const links = [
-    { label: "عني", id: "about" },
-    { label: "المهارات", id: "skills" },
-    { label: "الخبرة", id: "experience" },
-    { label: "المشاريع", id: "projects" },
-    { label: "التواصل", id: "contact" },
+    { label: t.nav.about, id: "about" },
+    { label: t.nav.skills, id: "skills" },
+    { label: t.nav.experience, id: "experience" },
+    { label: t.nav.projects, id: "projects" },
+    { label: t.nav.contact, id: "contact" },
   ];
 
   return (
@@ -95,13 +139,16 @@ function Nav() {
         <a
           href="#hero"
           className="font-display font-bold text-xl"
-          style={{ color: scrolled ? "var(--color-charcoal)" : "#1C1917", letterSpacing: "-0.02em" }}
+          style={{
+            color: scrolled ? "var(--color-charcoal)" : "#1C1917",
+            letterSpacing: "-0.02em",
+          }}
         >
           AE<span style={{ color: "var(--color-teal)" }}>.</span>
         </a>
 
         {/* Desktop links */}
-        <ul className="hidden md:flex items-center gap-8">
+        <ul className="hidden md:flex items-center gap-6">
           {links.map((l) => (
             <li key={l.id}>
               <a
@@ -114,31 +161,33 @@ function Nav() {
             </li>
           ))}
           <li>
+            <LangToggle scrolled={scrolled} />
+          </li>
+          <li>
             <a
               href="#contact"
               className="px-4 py-2 rounded text-sm font-semibold transition-all duration-200"
-              style={{
-                background: "var(--color-teal)",
-                color: "white",
-                fontFamily: "var(--font-body)",
-              }}
+              style={{ background: "var(--color-teal)", color: "white", fontFamily: "var(--font-body)" }}
               onMouseEnter={(e) => (e.currentTarget.style.background = "var(--color-teal-dark)")}
               onMouseLeave={(e) => (e.currentTarget.style.background = "var(--color-teal)")}
             >
-              تواصل معي
+              {t.nav.cta}
             </a>
           </li>
         </ul>
 
-        {/* Mobile burger */}
-        <button
-          className="md:hidden p-2 rounded"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="قائمة التنقل"
-          style={{ color: "#1C1917" }}
-        >
-          {menuOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        {/* Mobile: lang toggle + burger */}
+        <div className="md:hidden flex items-center gap-2">
+          <LangToggle scrolled={scrolled} />
+          <button
+            className="p-2 rounded"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Toggle menu"
+            style={{ color: "#1C1917" }}
+          >
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile menu */}
@@ -167,7 +216,7 @@ function Nav() {
                 style={{ background: "var(--color-teal)", color: "white", fontFamily: "var(--font-body)" }}
                 onClick={() => setMenuOpen(false)}
               >
-                تواصل معي
+                {t.nav.cta}
               </a>
             </li>
           </ul>
@@ -179,16 +228,16 @@ function Nav() {
 
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 function Hero() {
+  const { t } = useLang();
   return (
     <section
       id="hero"
       className="relative min-h-screen flex items-center overflow-hidden"
       style={{ background: "var(--color-warm-white)" }}
     >
-      {/* Content */}
       <div className="container relative z-10 grid md:grid-cols-2 gap-12 items-center pt-20 pb-16">
         <div className="animate-fade-up">
-          <p className="section-label mb-4">متخصص Power BI &amp; مبرمج تنافسي</p>
+          <p className="section-label mb-4">{t.hero.badge}</p>
           <h1
             className="font-display font-bold leading-none mb-6"
             style={{
@@ -198,16 +247,15 @@ function Hero() {
               lineHeight: 1.05,
             }}
           >
-            أحمد
+            {t.hero.name}
             <br />
-            <span style={{ color: "var(--color-teal)" }}>البنان</span>
+            <span style={{ color: "var(--color-teal)" }}>{t.hero.surname}</span>
           </h1>
           <p
             className="text-lg leading-relaxed mb-8 max-w-md"
             style={{ color: "#78716c", fontFamily: "var(--font-body)", fontWeight: 300 }}
           >
-            أحوّل البيانات الخام إلى رؤى استراتيجية، وأحل التحديات الخوارزمية بدقة عالية.
-            خريج جامعة MTI، شغوف بذكاء البيانات والبرمجة التنافسية.
+            {t.hero.tagline}
           </p>
           <div className="flex flex-wrap gap-4 mb-10">
             <a
@@ -217,7 +265,7 @@ function Hero() {
               onMouseEnter={(e) => (e.currentTarget.style.background = "var(--color-teal-dark)")}
               onMouseLeave={(e) => (e.currentTarget.style.background = "var(--color-teal)")}
             >
-              استعرض مهاراتي
+              {t.hero.btnSkills}
             </a>
             <a
               href="#contact"
@@ -237,10 +285,9 @@ function Hero() {
                 e.currentTarget.style.color = "var(--color-charcoal)";
               }}
             >
-              تواصل معي
+              {t.hero.btnContact}
             </a>
           </div>
-          {/* Social links — LinkedIn only */}
           <div className="flex gap-4">
             <a
               href="https://www.linkedin.com/in/ahmed-mohsen-elbanan"
@@ -252,7 +299,7 @@ function Hero() {
               onMouseLeave={(e) => (e.currentTarget.style.color = "#78716c")}
             >
               <Linkedin size={16} />
-              لينكدإن
+              {t.hero.linkedin}
             </a>
           </div>
         </div>
@@ -262,36 +309,34 @@ function Hero() {
           <div className="relative w-full max-w-sm">
             <img
               src={HERO_BG}
-              alt="تصور بيانات"
+              alt="Data visualization art"
               className="w-full h-auto rounded-2xl"
               style={{ boxShadow: "0 24px 64px rgba(13,148,136,0.12)" }}
             />
-            {/* Floating stat cards */}
             <div
               className="absolute -left-8 top-1/4 rounded-xl px-4 py-3 shadow-lg"
               style={{ background: "white", border: "1px solid rgba(13,148,136,0.15)" }}
             >
-              <p className="font-mono text-xs" style={{ color: "var(--color-teal)" }}>Power BI</p>
-              <p className="font-display font-bold text-2xl" style={{ color: "var(--color-charcoal)" }}>خبير</p>
+              <p className="font-mono text-xs" style={{ color: "var(--color-teal)" }}>{t.hero.floatBi}</p>
+              <p className="font-display font-bold text-2xl" style={{ color: "var(--color-charcoal)" }}>{t.hero.floatBiLabel}</p>
             </div>
             <div
               className="absolute -right-4 bottom-1/4 rounded-xl px-4 py-3 shadow-lg"
               style={{ background: "var(--color-charcoal)" }}
             >
-              <p className="font-mono text-xs" style={{ color: "var(--color-amber)" }}>تنافسي</p>
-              <p className="font-display font-bold text-xl" style={{ color: "white" }}>مبرمج</p>
+              <p className="font-mono text-xs" style={{ color: "var(--color-amber)" }}>{t.hero.floatCp}</p>
+              <p className="font-display font-bold text-xl" style={{ color: "white" }}>{t.hero.floatCpLabel}</p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Scroll indicator */}
       <a
         href="#about"
         className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition-opacity"
         style={{ color: "#78716c" }}
       >
-        <span className="font-mono text-xs tracking-widest">تمرير</span>
+        <span className="font-mono text-xs tracking-widest">{t.hero.scroll}</span>
         <ChevronDown size={16} className="animate-bounce" />
       </a>
     </section>
@@ -301,13 +346,7 @@ function Hero() {
 // ─── About ────────────────────────────────────────────────────────────────────
 function About() {
   const { ref, inView } = useInView();
-
-  const stats = [
-    { value: "MTI", label: "الجامعة" },
-    { value: "Power BI", label: "متخصص" },
-    { value: "CP", label: "برمجة تنافسية" },
-    { value: "القاهرة", label: "مصر" },
-  ];
+  const { t } = useLang();
 
   return (
     <section
@@ -317,12 +356,11 @@ function About() {
       style={{ background: "var(--color-charcoal)", color: "white" }}
     >
       <div className="container relative z-10 grid md:grid-cols-2 gap-16 items-center">
-        {/* Left: image */}
         <div className={`transition-all duration-700 ${inView ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-8"}`}>
           <div className="relative">
             <img
               src={ABOUT_VISUAL}
-              alt="تصور لوحة بيانات Power BI"
+              alt="Power BI dashboard visualization"
               className="w-full rounded-2xl"
               style={{ boxShadow: "0 32px 80px rgba(0,0,0,0.4)" }}
             />
@@ -335,29 +373,22 @@ function About() {
           </div>
         </div>
 
-        {/* Right: text */}
         <div className={`transition-all duration-700 delay-200 ${inView ? "opacity-100 translate-x-0" : "opacity-0 translate-x-8"}`}>
-          <p className="section-label mb-4" style={{ color: "var(--color-amber)" }}>عني</p>
+          <p className="section-label mb-4" style={{ color: "var(--color-amber)" }}>{t.about.sectionLabel}</p>
           <h2
             className="font-display font-bold mb-6 teal-underline"
-            style={{ fontSize: "clamp(2rem, 4vw, 3rem)", lineHeight: 1.1, color: "white" }}
+            style={{ fontSize: "clamp(2rem, 4vw, 3rem)", lineHeight: 1.2, color: "white", whiteSpace: "pre-line" }}
           >
-            مدفوع بالبيانات.<br />حاد في الخوارزميات.
+            {t.about.heading}
           </h2>
           <p className="leading-relaxed mb-4" style={{ color: "rgba(250,250,247,0.75)", fontWeight: 300, fontSize: "1.05rem" }}>
-            أنا أحمد البنان، متخصص في Power BI ومبرمج تنافسي من جامعة MTI للتكنولوجيا والمعلومات الحديثة
-            في القاهرة، مصر. أجسّر الفجوة بين البيانات الخام وقرارات الأعمال الذكية من خلال
-            تصورات بصرية أنيقة وتفكير تحليلي عميق.
+            {t.about.p1}
           </p>
           <p className="leading-relaxed mb-8" style={{ color: "rgba(250,250,247,0.75)", fontWeight: 300, fontSize: "1.05rem" }}>
-            شغفي بالبرمجة التنافسية صقّل مهاراتي في حل المشكلات، مما يمكّنني من مواجهة تحديات
-            البيانات بدقة خوارزمية. سواء كان الأمر يتعلق بتصميم لوحات Power BI التفاعلية
-            أو تحسين الخوارزميات المعقدة، أجلب الإبداع والصرامة لكل مشروع.
+            {t.about.p2}
           </p>
-
-          {/* Stats row */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {stats.map((s) => (
+            {t.about.stats.map((s) => (
               <div
                 key={s.label}
                 className="rounded-lg p-4 text-center"
@@ -377,24 +408,7 @@ function About() {
 // ─── Skills ───────────────────────────────────────────────────────────────────
 function Skills() {
   const { ref, inView } = useInView();
-
-  const powerBiSkills = [
-    { label: "Power BI Desktop", pct: 92 },
-    { label: "صيغ DAX", pct: 88 },
-    { label: "Power Query (M)", pct: 85 },
-    { label: "نمذجة البيانات", pct: 87 },
-    { label: "تصميم التقارير", pct: 90 },
-    { label: "Power BI Service", pct: 82 },
-  ];
-
-  const programmingSkills = [
-    { label: "C++", pct: 88, color: "#D97706" },
-    { label: "Python", pct: 82, color: "#D97706" },
-    { label: "SQL", pct: 85, color: "#D97706" },
-    { label: "هياكل البيانات", pct: 90, color: "#D97706" },
-    { label: "الخوارزميات", pct: 87, color: "#D97706" },
-    { label: "حل المشكلات", pct: 92, color: "#D97706" },
-  ];
+  const { t } = useLang();
 
   const tools = [
     "Power BI", "DAX", "Power Query", "Excel", "SQL Server",
@@ -411,58 +425,55 @@ function Skills() {
     >
       <div className="container">
         <div className="mb-16">
-          <p className="section-label mb-3">الخبرات</p>
+          <p className="section-label mb-3">{t.skills.sectionLabel}</p>
           <h2
             className="font-display font-bold"
             style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: "var(--color-charcoal)", lineHeight: 1.1 }}
           >
-            المهارات والأدوات
+            {t.skills.heading}
           </h2>
         </div>
 
         <div className="grid md:grid-cols-2 gap-16">
-          {/* Power BI Skills */}
           <div className={`transition-all duration-700 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
             <div className="flex items-center gap-3 mb-8">
               <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: "rgba(13,148,136,0.1)" }}>
                 <BarChart2 size={20} style={{ color: "var(--color-teal)" }} />
               </div>
               <h3 className="font-display font-semibold text-xl" style={{ color: "var(--color-charcoal)" }}>
-                Power BI وتحليل البيانات
+                {t.skills.biTitle}
               </h3>
             </div>
             <div className="grid grid-cols-3 gap-6">
-              {powerBiSkills.map((s) => (
+              {t.skills.biSkills.map((s) => (
                 <SkillRing key={s.label} label={s.label} pct={s.pct} color="#0D9488" />
               ))}
             </div>
           </div>
 
-          {/* Programming Skills */}
           <div className={`transition-all duration-700 delay-200 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
             <div className="flex items-center gap-3 mb-8">
               <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: "rgba(217,119,6,0.1)" }}>
                 <Code2 size={20} style={{ color: "var(--color-amber)" }} />
               </div>
               <h3 className="font-display font-semibold text-xl" style={{ color: "var(--color-charcoal)" }}>
-                البرمجة التنافسية
+                {t.skills.cpTitle}
               </h3>
             </div>
             <div className="grid grid-cols-3 gap-6">
-              {programmingSkills.map((s) => (
+              {t.skills.cpSkills.map((s) => (
                 <SkillRing key={s.label} label={s.label} pct={s.pct} color={s.color} />
               ))}
             </div>
           </div>
         </div>
 
-        {/* Tools cloud */}
         <div className={`mt-16 transition-all duration-700 delay-300 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
-          <p className="section-label mb-6">الأدوات والتقنيات</p>
+          <p className="section-label mb-6">{t.skills.toolsLabel}</p>
           <div className="flex flex-wrap gap-3">
-            {tools.map((t) => (
+            {tools.map((tool) => (
               <span
-                key={t}
+                key={tool}
                 className="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 cursor-default"
                 style={{
                   background: "white",
@@ -482,7 +493,7 @@ function Skills() {
                   e.currentTarget.style.borderColor = "rgba(0,0,0,0.1)";
                 }}
               >
-                {t}
+                {tool}
               </span>
             ))}
           </div>
@@ -495,33 +506,7 @@ function Skills() {
 // ─── Experience ───────────────────────────────────────────────────────────────
 function Experience() {
   const { ref, inView } = useInView();
-
-  const timeline = [
-    {
-      year: "2024 – حتى الآن",
-      role: "متخصص Power BI",
-      org: "مستقل / عمل حر",
-      type: "work",
-      desc: "تصميم وتسليم لوحات بيانات Power BI تفاعلية وتقارير للعملاء. متخصص في تحسين DAX ونمذجة البيانات والتقارير التنفيذية.",
-      tags: ["Power BI", "DAX", "نمذجة البيانات", "التقارير"],
-    },
-    {
-      year: "2024",
-      role: "البرمجة التنافسية",
-      org: "ICPC والمنصات الإلكترونية",
-      type: "achievement",
-      desc: "مشارك نشط في مسابقات البرمجة التنافسية بما فيها مسابقات ICPC. حل مسائل خوارزمية على Codeforces وLeetCode مع التركيز على هياكل البيانات وخوارزميات الرسم البياني.",
-      tags: ["C++", "الخوارزميات", "هياكل البيانات", "ICPC"],
-    },
-    {
-      year: "2020 – 2024",
-      role: "بكالوريوس علوم الحاسب",
-      org: "جامعة MTI للتكنولوجيا والمعلومات الحديثة",
-      type: "education",
-      desc: "درست علوم الحاسب مع التركيز على تحليل البيانات والخوارزميات وهندسة البرمجيات. طوّرت أسساً قوية في علوم الحاسب النظرية والتحليل العملي للبيانات.",
-      tags: ["علوم الحاسب", "تحليل البيانات", "الخوارزميات"],
-    },
-  ];
+  const { t } = useLang();
 
   return (
     <section
@@ -532,30 +517,27 @@ function Experience() {
     >
       <div className="container relative z-10">
         <div className="mb-16">
-          <p className="section-label mb-3" style={{ color: "var(--color-amber)" }}>المسيرة</p>
+          <p className="section-label mb-3" style={{ color: "var(--color-amber)" }}>{t.experience.sectionLabel}</p>
           <h2
             className="font-display font-bold"
             style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: "white", lineHeight: 1.1 }}
           >
-            الخبرة والتعليم
+            {t.experience.heading}
           </h2>
         </div>
 
         <div className="relative">
-          {/* Vertical line */}
           <div
             className="absolute left-6 top-0 bottom-0 w-px hidden md:block"
             style={{ background: "rgba(13,148,136,0.3)" }}
           />
-
           <div className="flex flex-col gap-10">
-            {timeline.map((item, i) => (
+            {t.experience.timeline.map((item, i) => (
               <div
                 key={i}
                 className={`md:pl-20 relative transition-all duration-700 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
                 style={{ transitionDelay: `${i * 150}ms` }}
               >
-                {/* Timeline dot */}
                 <div
                   className="absolute left-3.5 top-5 w-5 h-5 rounded-full border-2 hidden md:flex items-center justify-center"
                   style={{
@@ -564,30 +546,28 @@ function Experience() {
                     boxShadow: `0 0 0 4px ${item.type === "education" ? "rgba(217,119,6,0.2)" : "rgba(13,148,136,0.2)"}`,
                   }}
                 />
-
                 <div
                   className="rounded-2xl p-6 md:p-8"
-                  style={{
-                    background: "rgba(255,255,255,0.04)",
-                    border: "1px solid rgba(255,255,255,0.07)",
-                  }}
+                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-4 mb-3">
                     <div>
                       <h3 className="font-display font-semibold text-xl" style={{ color: "white" }}>
                         {item.role}
                       </h3>
-                      <p className="text-sm mt-1" style={{ color: item.type === "education" ? "var(--color-amber)" : "var(--color-teal)", fontFamily: "var(--font-body)" }}>
+                      <p
+                        className="text-sm mt-1"
+                        style={{
+                          color: item.type === "education" ? "var(--color-amber)" : "var(--color-teal)",
+                          fontFamily: "var(--font-body)",
+                        }}
+                      >
                         {item.org}
                       </p>
                     </div>
                     <span
                       className="px-3 py-1 rounded-full text-xs font-mono"
-                      style={{
-                        background: "rgba(255,255,255,0.06)",
-                        color: "rgba(250,250,247,0.6)",
-                        whiteSpace: "nowrap",
-                      }}
+                      style={{ background: "rgba(255,255,255,0.06)", color: "rgba(250,250,247,0.6)", whiteSpace: "nowrap" }}
                     >
                       {item.year}
                     </span>
@@ -596,9 +576,9 @@ function Experience() {
                     {item.desc}
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {item.tags.map((t) => (
+                    {item.tags.map((tag) => (
                       <span
-                        key={t}
+                        key={tag}
                         className="px-2 py-1 rounded text-xs font-mono"
                         style={{
                           background: "rgba(13,148,136,0.12)",
@@ -606,7 +586,7 @@ function Experience() {
                           border: "1px solid rgba(13,148,136,0.2)",
                         }}
                       >
-                        {t}
+                        {tag}
                       </span>
                     ))}
                   </div>
@@ -621,47 +601,22 @@ function Experience() {
 }
 
 // ─── Projects ─────────────────────────────────────────────────────────────────
+const PROJECT_ICONS = [
+  <BarChart2 size={24} />,
+  <Database size={24} />,
+  <Code2 size={24} />,
+  <Award size={24} />,
+];
+const PROJECT_COLORS = [
+  "var(--color-teal)",
+  "var(--color-teal)",
+  "var(--color-amber)",
+  "var(--color-teal)",
+];
+
 function Projects() {
   const { ref, inView } = useInView();
-
-  const projects = [
-    {
-      title: "لوحة أداء المبيعات",
-      category: "Power BI",
-      desc: "لوحة بيانات Power BI تفاعلية لتتبع مؤشرات الأداء الرئيسية واتجاهات المبيعات والأداء الإقليمي لشركة تجزئة. تتضمن تقارير تفصيلية وقياسات DAX مخصصة وتحديث تلقائي للبيانات.",
-      tags: ["Power BI", "DAX", "SQL Server", "نمذجة البيانات"],
-      icon: <BarChart2 size={24} />,
-      color: "var(--color-teal)",
-      link: "#",
-    },
-    {
-      title: "تقرير تحليلات الموارد البشرية",
-      category: "Power BI",
-      desc: "حل شامل لتحليلات الموارد البشرية يُصوّر معدلات دوران الموظفين واتجاهات الأعداد ومقاييس الأداء وإحصاءات التنوع. قدّم رؤى قابلة للتنفيذ لدعم القرارات التنفيذية.",
-      tags: ["Power BI", "Power Query", "Excel", "DAX"],
-      icon: <Database size={24} />,
-      color: "var(--color-teal)",
-      link: "#",
-    },
-    {
-      title: "محفظة البرمجة التنافسية",
-      category: "الخوارزميات",
-      desc: "مجموعة من الحلول الخوارزمية تشمل هياكل البيانات والبرمجة الديناميكية ونظرية الرسم البياني ونظرية الأعداد. حل أكثر من 500 مسألة على Codeforces وLeetCode بتعقيد زمني محسّن.",
-      tags: ["C++", "الخوارزميات", "هياكل البيانات", "نظرية الرسم البياني"],
-      icon: <Code2 size={24} />,
-      color: "var(--color-amber)",
-      link: "#",
-    },
-    {
-      title: "متتبع مؤشرات الأداء المالية",
-      category: "Power BI",
-      desc: "لوحة مالية في الوقت الفعلي تدمج مصادر بيانات متعددة لتتبع الإيرادات والمصروفات وهوامش الربح وتباين الميزانية. تتضمن نماذج تنبؤية وتحليل الاتجاهات.",
-      tags: ["Power BI", "DAX", "Azure", "النمذجة المالية"],
-      icon: <Award size={24} />,
-      color: "var(--color-teal)",
-      link: "#",
-    },
-  ];
+  const { t } = useLang();
 
   return (
     <section
@@ -672,41 +627,34 @@ function Projects() {
     >
       <div className="container">
         <div className="mb-16">
-          <p className="section-label mb-3">الأعمال</p>
+          <p className="section-label mb-3">{t.projects.sectionLabel}</p>
           <h2
             className="font-display font-bold"
             style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: "var(--color-charcoal)", lineHeight: 1.1 }}
           >
-            المشاريع المميزة
+            {t.projects.heading}
           </h2>
         </div>
 
-        {/* Featured image banner */}
         <div
           className={`relative rounded-2xl overflow-hidden mb-12 transition-all duration-700 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
           style={{ height: "280px" }}
         >
-          <img
-            src={COMP_PROG_BG}
-            alt="تصور البرمجة التنافسية"
-            className="w-full h-full object-cover"
-          />
+          <img src={COMP_PROG_BG} alt="Competitive programming" className="w-full h-full object-cover" />
           <div
             className="absolute inset-0 flex items-center px-10"
             style={{ background: "linear-gradient(to right, rgba(28,25,23,0.9) 40%, rgba(28,25,23,0.3))" }}
           >
             <div>
-              <p className="font-mono text-xs mb-2" style={{ color: "var(--color-amber)" }}>مميز</p>
-              <h3 className="font-display font-bold text-3xl text-white mb-2">البيانات والخوارزميات</h3>
-              <p className="text-sm max-w-md" style={{ color: "rgba(250,250,247,0.7)" }}>
-                حيث تلتقي لوحات Power BI بالبرمجة التنافسية — تحويل البيانات إلى قرارات والمشكلات إلى حلول.
-              </p>
+              <p className="font-mono text-xs mb-2" style={{ color: "var(--color-amber)" }}>{t.projects.featuredLabel}</p>
+              <h3 className="font-display font-bold text-3xl text-white mb-2">{t.projects.featuredTitle}</h3>
+              <p className="text-sm max-w-md" style={{ color: "rgba(250,250,247,0.7)" }}>{t.projects.featuredDesc}</p>
             </div>
           </div>
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">
-          {projects.map((p, i) => (
+          {t.projects.items.map((p, i) => (
             <div
               key={p.title}
               className={`group rounded-2xl p-6 transition-all duration-700 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
@@ -728,29 +676,16 @@ function Projects() {
               <div className="flex items-start justify-between mb-4">
                 <div
                   className="w-11 h-11 rounded-xl flex items-center justify-center"
-                  style={{ background: `${p.color}18`, color: p.color }}
+                  style={{ background: `${PROJECT_COLORS[i]}18`, color: PROJECT_COLORS[i] }}
                 >
-                  {p.icon}
+                  {PROJECT_ICONS[i]}
                 </div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className="text-xs px-2 py-1 rounded-full font-mono"
-                    style={{ background: `${p.color}12`, color: p.color }}
-                  >
-                    {p.category}
-                  </span>
-                  {p.link !== "#" && (
-                    <a
-                      href={p.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="opacity-40 group-hover:opacity-100 transition-opacity"
-                      style={{ color: "var(--color-charcoal)" }}
-                    >
-                      <ExternalLink size={16} />
-                    </a>
-                  )}
-                </div>
+                <span
+                  className="text-xs px-2 py-1 rounded-full font-mono"
+                  style={{ background: `${PROJECT_COLORS[i]}12`, color: PROJECT_COLORS[i] }}
+                >
+                  {p.category}
+                </span>
               </div>
               <h3 className="font-display font-semibold text-lg mb-2" style={{ color: "var(--color-charcoal)" }}>
                 {p.title}
@@ -759,13 +694,13 @@ function Projects() {
                 {p.desc}
               </p>
               <div className="flex flex-wrap gap-2">
-                {p.tags.map((t) => (
+                {p.tags.map((tag) => (
                   <span
-                    key={t}
+                    key={tag}
                     className="text-xs px-2 py-1 rounded font-mono"
                     style={{ background: "rgba(0,0,0,0.04)", color: "#78716c" }}
                   >
-                    {t}
+                    {tag}
                   </span>
                 ))}
               </div>
@@ -780,6 +715,7 @@ function Projects() {
 // ─── Contact ──────────────────────────────────────────────────────────────────
 function Contact() {
   const { ref, inView } = useInView();
+  const { t } = useLang();
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [sent, setSent] = useState(false);
 
@@ -788,8 +724,8 @@ function Contact() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`استفسار من ${form.name}`);
-    const body = encodeURIComponent(`الاسم: ${form.name}\nالبريد الإلكتروني: ${form.email}\n\n${form.message}`);
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${form.name}`);
+    const body = encodeURIComponent(`Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`);
     window.open(`mailto:ahmed.elbanan@example.com?subject=${subject}&body=${body}`);
     setSent(true);
   };
@@ -815,18 +751,16 @@ function Contact() {
       style={{ background: "var(--color-charcoal)", color: "white" }}
     >
       <div className="container relative z-10 grid md:grid-cols-2 gap-16 items-start">
-        {/* Left info */}
         <div className={`transition-all duration-700 ${inView ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-8"}`}>
-          <p className="section-label mb-4" style={{ color: "var(--color-amber)" }}>لنتواصل</p>
+          <p className="section-label mb-4" style={{ color: "var(--color-amber)" }}>{t.contact.sectionLabel}</p>
           <h2
             className="font-display font-bold mb-6"
-            style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: "white", lineHeight: 1.1 }}
+            style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: "white", lineHeight: 1.2, whiteSpace: "pre-line" }}
           >
-            هل لديك مشروع<br />في ذهنك؟
+            {t.contact.heading}
           </h2>
           <p className="leading-relaxed mb-10" style={{ color: "rgba(250,250,247,0.65)", fontWeight: 300, fontSize: "1.05rem" }}>
-            سواء كنت تحتاج إلى لوحة بيانات Power BI أو تحليل بيانات أو تريد مناقشة تعاون،
-            يسعدني سماعك. دعنا نحوّل بياناتك إلى رؤى قيّمة.
+            {t.contact.subtext}
           </p>
 
           <div className="flex flex-col gap-6">
@@ -837,16 +771,14 @@ function Contact() {
               className="flex items-center gap-4 group"
             >
               <div
-                className="w-12 h-12 rounded-xl flex items-center justify-center transition-colors"
+                className="w-12 h-12 rounded-xl flex items-center justify-center"
                 style={{ background: "rgba(13,148,136,0.15)" }}
               >
                 <Linkedin size={20} style={{ color: "var(--color-teal)" }} />
               </div>
               <div>
-                <p className="text-xs font-mono mb-0.5" style={{ color: "rgba(250,250,247,0.4)" }}>LinkedIn</p>
-                <p className="text-sm font-medium group-hover:text-teal transition-colors" style={{ color: "rgba(250,250,247,0.85)" }}>
-                  ahmed-mohsen-elbanan
-                </p>
+                <p className="text-xs font-mono mb-0.5" style={{ color: "rgba(250,250,247,0.4)" }}>{t.contact.linkedinLabel}</p>
+                <p className="text-sm font-medium" style={{ color: "rgba(250,250,247,0.85)" }}>ahmed-mohsen-elbanan</p>
               </div>
             </a>
             <a
@@ -860,16 +792,13 @@ function Contact() {
                 <Mail size={20} style={{ color: "var(--color-amber)" }} />
               </div>
               <div>
-                <p className="text-xs font-mono mb-0.5" style={{ color: "rgba(250,250,247,0.4)" }}>البريد الإلكتروني</p>
-                <p className="text-sm font-medium" style={{ color: "rgba(250,250,247,0.85)" }}>
-                  ahmed.elbanan@example.com
-                </p>
+                <p className="text-xs font-mono mb-0.5" style={{ color: "rgba(250,250,247,0.4)" }}>{t.contact.emailLabel}</p>
+                <p className="text-sm font-medium" style={{ color: "rgba(250,250,247,0.85)" }}>ahmed.elbanan@example.com</p>
               </div>
             </a>
           </div>
         </div>
 
-        {/* Right form */}
         <div className={`transition-all duration-700 delay-200 ${inView ? "opacity-100 translate-x-0" : "opacity-0 translate-x-8"}`}>
           <div
             className="rounded-2xl p-8"
@@ -883,22 +812,19 @@ function Contact() {
                 >
                   <Mail size={28} style={{ color: "var(--color-teal)" }} />
                 </div>
-                <h3 className="font-display font-semibold text-xl text-white mb-2">تم إرسال الرسالة!</h3>
-                <p style={{ color: "rgba(250,250,247,0.6)" }}>يجب أن يكون تطبيق البريد الإلكتروني قد فُتح. أتطلع للتواصل معك!</p>
+                <h3 className="font-display font-semibold text-xl text-white mb-2">{t.contact.sentTitle}</h3>
+                <p style={{ color: "rgba(250,250,247,0.6)" }}>{t.contact.sentDesc}</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col gap-5">
                 <div>
                   <label className="block text-xs font-mono mb-2" style={{ color: "rgba(250,250,247,0.5)" }}>
-                    اسمك
+                    {t.contact.formName}
                   </label>
                   <input
-                    name="name"
-                    type="text"
-                    placeholder="محمد أحمد"
-                    required
-                    value={form.name}
-                    onChange={handleChange}
+                    name="name" type="text"
+                    placeholder={t.contact.formNamePlaceholder}
+                    required value={form.name} onChange={handleChange}
                     style={inputStyle}
                     onFocus={(e) => (e.target.style.borderColor = "var(--color-teal)")}
                     onBlur={(e) => (e.target.style.borderColor = "rgba(0,0,0,0.12)")}
@@ -906,15 +832,12 @@ function Contact() {
                 </div>
                 <div>
                   <label className="block text-xs font-mono mb-2" style={{ color: "rgba(250,250,247,0.5)" }}>
-                    البريد الإلكتروني
+                    {t.contact.formEmail}
                   </label>
                   <input
-                    name="email"
-                    type="email"
-                    placeholder="example@company.com"
-                    required
-                    value={form.email}
-                    onChange={handleChange}
+                    name="email" type="email"
+                    placeholder={t.contact.formEmailPlaceholder}
+                    required value={form.email} onChange={handleChange}
                     style={inputStyle}
                     onFocus={(e) => (e.target.style.borderColor = "var(--color-teal)")}
                     onBlur={(e) => (e.target.style.borderColor = "rgba(0,0,0,0.12)")}
@@ -922,15 +845,12 @@ function Contact() {
                 </div>
                 <div>
                   <label className="block text-xs font-mono mb-2" style={{ color: "rgba(250,250,247,0.5)" }}>
-                    الرسالة
+                    {t.contact.formMessage}
                   </label>
                   <textarea
-                    name="message"
-                    rows={5}
-                    placeholder="أخبرني عن مشروعك أو تحدي البيانات الذي تواجهه..."
-                    required
-                    value={form.message}
-                    onChange={handleChange}
+                    name="message" rows={5}
+                    placeholder={t.contact.formMessagePlaceholder}
+                    required value={form.message} onChange={handleChange}
                     style={{ ...inputStyle, resize: "vertical" }}
                     onFocus={(e) => (e.target.style.borderColor = "var(--color-teal)")}
                     onBlur={(e) => (e.target.style.borderColor = "rgba(0,0,0,0.12)")}
@@ -939,16 +859,11 @@ function Contact() {
                 <button
                   type="submit"
                   className="w-full py-3 rounded font-semibold text-sm transition-all duration-200"
-                  style={{
-                    background: "var(--color-teal)",
-                    color: "white",
-                    fontFamily: "var(--font-body)",
-                    border: "none",
-                  }}
+                  style={{ background: "var(--color-teal)", color: "white", fontFamily: "var(--font-body)", border: "none" }}
                   onMouseEnter={(e) => (e.currentTarget.style.background = "var(--color-teal-dark)")}
                   onMouseLeave={(e) => (e.currentTarget.style.background = "var(--color-teal)")}
                 >
-                  إرسال الرسالة
+                  {t.contact.formSubmit}
                 </button>
               </form>
             )}
@@ -961,6 +876,7 @@ function Contact() {
 
 // ─── Footer ───────────────────────────────────────────────────────────────────
 function Footer() {
+  const { t } = useLang();
   return (
     <footer
       className="py-8 border-t"
@@ -971,7 +887,7 @@ function Footer() {
           AE<span style={{ color: "var(--color-teal)" }}>.</span>
         </span>
         <span className="text-sm" style={{ color: "#a8a29e", fontFamily: "var(--font-body)" }}>
-          © {new Date().getFullYear()} أحمد البنان — متخصص Power BI &amp; مبرمج تنافسي
+          {t.footer.copy}
         </span>
         <div className="flex gap-4">
           <a
@@ -1002,16 +918,6 @@ function Footer() {
 
 // ─── Main Export ──────────────────────────────────────────────────────────────
 export default function Home() {
-  // Set RTL direction and Arabic language on mount
-  useEffect(() => {
-    document.documentElement.setAttribute("dir", "rtl");
-    document.documentElement.setAttribute("lang", "ar");
-    return () => {
-      document.documentElement.removeAttribute("dir");
-      document.documentElement.setAttribute("lang", "en");
-    };
-  }, []);
-
   return (
     <div className="min-h-screen" style={{ fontFamily: "var(--font-body)" }}>
       <Nav />
